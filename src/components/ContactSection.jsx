@@ -34,12 +34,12 @@ const capabilities = [
   {
     icon: Layers,
     title: "Full-Stack Web Apps",
-    desc: "Angular, ReactJS, Tailwind CSS & Java Spring Boot.",
+    desc: "Angular, ReactJS, Golang, Java Spring Boot & PostgreSQL.",
   },
   {
     icon: Server,
     title: "Microservices & APIs",
-    desc: "Java Quarkus, NestJS, REST APIs & Apache Kafka.",
+    desc: "Java Quarkus, Golang, NestJS, REST APIs & Apache Kafka.",
   },
   {
     icon: Cloud,
@@ -116,11 +116,11 @@ const ContactSection = () => {
         () => {
           setSending(false);
           formRef.current?.reset();
-          showToast("Pesan Anda telah berhasil terkirim!", "success");
+          showToast("Your message has been sent successfully!", "success");
         },
         () => {
           setSending(false);
-          showToast("Terjadi kesalahan. Silakan coba lagi nanti.", "error");
+          showToast("Something went wrong. Please try again later.", "error");
         }
       );
   };
@@ -129,10 +129,10 @@ const ContactSection = () => {
     try {
       await navigator.clipboard.writeText(profileData.email);
       setCopied(true);
-      showToast("Email disalin ke clipboard!", "success");
+      showToast("Email copied to clipboard!", "success");
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      showToast("Gagal menyalin email.", "error");
+      showToast("Failed to copy email.", "error");
     }
   };
 
@@ -170,7 +170,7 @@ const ContactSection = () => {
             className="section-label"
             style={{ fontFamily: "var(--font-display)", color: "#09090b" }}
           >
-            Hubungi Saya
+            Contact Me
           </h2>
         </div>
 
@@ -187,11 +187,11 @@ const ContactSection = () => {
                       color: "#2c67ed",
                     }}
                   >
-                    Kirim Pesan
+                    Send a Message
                   </h2>
                   <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
-                    Ada proyek, peluang kerja, atau diskusi teknis? Kirim pesan
-                    langsung dan akan masuk ke email saya.
+                    Have a project, job opportunity, or technical inquiry? Send
+                    me a direct message and it will land straight in my inbox.
                   </p>
                 </div>
 
@@ -201,7 +201,7 @@ const ContactSection = () => {
                     <input
                       type="text"
                       name="name"
-                      placeholder="Nama Anda"
+                      placeholder="Your Name"
                       disabled={sending}
                       required
                       className="w-full p-4 pl-12 bg-zinc-100/80 rounded-xl border border-transparent placeholder-zinc-500 text-zinc-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2c67ed]/20 focus:border-[#2c67ed] transition-colors duration-200 disabled:opacity-50"
@@ -213,7 +213,7 @@ const ContactSection = () => {
                     <input
                       type="email"
                       name="email"
-                      placeholder="Email Anda"
+                      placeholder="Your Email"
                       disabled={sending}
                       required
                       className="w-full p-4 pl-12 bg-zinc-100/80 rounded-xl border border-transparent placeholder-zinc-500 text-zinc-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2c67ed]/20 focus:border-[#2c67ed] transition-colors duration-200 disabled:opacity-50"
@@ -224,7 +224,7 @@ const ContactSection = () => {
                     <MessageSquare className="absolute left-4 top-4 w-5 h-5 text-zinc-500 group-focus-within:text-[#2c67ed] transition-colors" />
                     <textarea
                       name="message"
-                      placeholder="Pesan Anda"
+                      placeholder="Your Message"
                       disabled={sending}
                       required
                       className="w-full resize-none p-4 pl-12 bg-zinc-100/80 rounded-xl border border-transparent placeholder-zinc-500 text-zinc-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2c67ed]/20 focus:border-[#2c67ed] transition-colors duration-200 h-[10.5rem] disabled:opacity-50"
@@ -240,12 +240,12 @@ const ContactSection = () => {
                     {sending ? (
                       <>
                         <Loader2 className="w-5 h-5 animate-spin" />
-                        Mengirim...
+                        Sending...
                       </>
                     ) : (
                       <>
                         <Send className="w-5 h-5" />
-                        Kirim Pesan
+                        Send Message
                       </>
                     )}
                   </button>

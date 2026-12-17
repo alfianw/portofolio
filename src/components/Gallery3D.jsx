@@ -37,13 +37,18 @@ function DepthCard({ card, progress, pointer, total, stage, onSelect }) {
     v > 0.14 && v < 0.84 ? "auto" : "none"
   );
 
+  // Skip GPU compositing for cards completely outside the active depth tunnel window
+  const visibility = useTransform(localProgress, (v) =>
+    v <= 0.005 || v >= 0.995 ? "hidden" : "visible"
+  );
+
   const width = stage.isMobile
     ? Math.max(145, Math.min(195, 0.42 * stage.width))
     : Math.max(205, Math.min(290, 0.2 * stage.width));
 
   const baseX = card.angleCos * (stage.width * card.radiusFactorX);
   const baseY = card.angleSin * (stage.height * card.radiusFactorY);
-  const parallaxStrength = stage.isMobile ? 18 : 42;
+  const parallaxStrength = stage.isMobile ? 0 : 42;
 
   const transform = useTransform(
     [z, pointer.x, pointer.y],
@@ -61,6 +66,7 @@ function DepthCard({ card, progress, pointer, total, stage, onSelect }) {
         width,
         transform,
         opacity,
+        visibility,
         pointerEvents,
         zIndex: card.index + 1,
       }}
@@ -108,14 +114,25 @@ const Gallery3D = () => {
 
   useEffect(() => {
     const onResize = () => {
-      setStage({
-        width: window.innerWidth,
-        height: window.innerHeight,
-        isMobile: window.innerWidth < 768,
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      setStage((prev) => {
+        if (Math.abs(nextW - prev.width) < 2 && Math.abs(nextH - prev.height) < 120) {
+          return prev;
+        }
+        return {
+          width: nextW,
+          height: nextH,
+          isMobile: nextW < 768,
+        };
       });
     };
-    onResize();
-    window.addEventListener("resize", onResize);
+    setStage({
+      width: window.innerWidth,
+      height: window.innerHeight,
+      isMobile: window.innerWidth < 768,
+    });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
@@ -167,14 +184,14 @@ const Gallery3D = () => {
   const smoothY = useSpring(rawY, POINTER_SPRING);
 
   useEffect(() => {
-    if (!inView || reducedMotion) return;
+    if (!inView || reducedMotion || stage.isMobile) return;
     const onPointerMove = (e) => {
       rawX.set(2 * (e.clientX / window.innerWidth - 0.5));
       rawY.set(2 * (e.clientY / window.innerHeight - 0.5));
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     return () => window.removeEventListener("pointermove", onPointerMove);
-  }, [inView, reducedMotion, rawX, rawY]);
+  }, [inView, reducedMotion, stage.isMobile, rawX, rawY]);
 
   const pointer = useMemo(
     () => ({ x: smoothX, y: smoothY }),
@@ -186,7 +203,7 @@ const Gallery3D = () => {
       id="Gallery"
       ref={sectionRef}
       className="relative z-10 w-full bg-transparent select-none"
-      style={{ height: "300vh" }}
+      style={{ height: "280svh" }}
     >
       <div
         className="sticky top-0 h-[100svh] w-full overflow-hidden bg-transparent text-zinc-900 flex items-center justify-center"

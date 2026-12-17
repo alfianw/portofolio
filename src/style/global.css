@@ -79,6 +79,22 @@ body {
     0 3px 14px rgba(0, 0, 0, 0.06);
 }
 
+/* Lighter GPU-friendly elevation shadows on mobile for silky 60/120fps touch scrolling */
+@media (max-width: 767px) {
+  .soft-tabbar-shadow {
+    box-shadow:
+      0 10px 24px rgba(15, 23, 42, 0.08),
+      0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  .soft-card-shadow,
+  .soft-card-shadow:hover {
+    box-shadow:
+      0 14px 28px rgba(15, 23, 42, 0.08),
+      0 3px 10px rgba(15, 23, 42, 0.05);
+  }
+}
+
 /* Custom visible scrollbar for comments feed only */
 .custom-scrollbar {
   scrollbar-width: thin;

@@ -61,8 +61,8 @@ export const profileData = {
   tagline:
     "Experienced Software Engineer specializing in backend systems, microservices, system integration, and full-stack web engineering.",
   about:
-    "Experienced Software Engineer & Full-Stack Developer with a strong background in backend development, system integration, and financial transaction systems. Proficient in Java (Spring Boot, Quarkus), Software AG webMethods, Angular, and ReactJS to build scalable, reliable, and high-performance applications — backed by Apache Kafka event-driven architectures, Oracle & PostgreSQL databases, and AWS to Tencent Cloud migrations.",
-  location: "Jakarta Timur, Jakarta",
+    "Experienced Software Engineer & Full-Stack Developer with a strong background in backend development, system integration, and financial transaction systems. Proficient in Java (Spring Boot, Quarkus), Golang, Software AG webMethods, Angular, and ReactJS to build scalable, reliable, and high-performance applications — backed by Apache Kafka event-driven architectures, Oracle & PostgreSQL databases, and AWS to Tencent Cloud migrations.",
+  location: "East Jakarta, Indonesia",
   yearsExperience: "4+",
   email: "alfianmuhammad34@gmail.com",
   github: "https://github.com/alfianw",
@@ -490,7 +490,7 @@ export const galleryItemsData = [
   },
   {
     id: "gal-7",
-    title: "Juara 2 Mobile Legends — BNI",
+    title: "2nd Place Mobile Legends — BNI",
     image: gallery08,
     position: "center 35%",
   },

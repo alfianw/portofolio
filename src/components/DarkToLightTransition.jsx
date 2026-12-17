@@ -10,11 +10,11 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t);
 }
 
-const WORD = "PORTOFOLIO";
+const WORD = "PORTFOLIO";
 const FONT_FAMILY = '"Arial Black", "Arial", sans-serif';
 const FONT_SIZE = 100;
 
-// Computes the deepest solid-white pixel strictly inside letter "F" (index 5)
+// Computes the deepest solid-white pixel strictly inside letter "F"
 function findSolidPointInLetterF(word, fontFamily) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -68,8 +68,9 @@ function findSolidPointInLetterF(word, fontFamily) {
     }
   }
 
-  // Locate exact horizontal span of letter "F" (index 5 in "PORTOFOLIO")
-  const beforeF = ctx.measureText(word.slice(0, 5)).width;
+  // Locate exact horizontal span of letter "F" dynamically
+  const fIndex = Math.max(0, word.indexOf("F"));
+  const beforeF = ctx.measureText(word.slice(0, fIndex)).width;
   const fWidth = ctx.measureText("F").width;
   const minX = Math.max(1, Math.floor(originX + beforeF));
   const maxX = Math.min(cw - 2, Math.ceil(originX + beforeF + fWidth));
@@ -295,7 +296,7 @@ const DarkToLightTransition = ({ children }) => {
     <div className="relative w-full">
       {/* Glyph Portal: Zoom + gentle right rotation into letter "F" -> 100% full white -> next section */}
       <div
-        id="Portofolio"
+        id="Portfolio"
         ref={portalRef}
         data-gp-progress="0"
         className="relative w-full h-[160svh] bg-[#030712] overflow-x-clip"
@@ -318,7 +319,7 @@ const DarkToLightTransition = ({ children }) => {
           <svg
             ref={svgRef}
             className="relative z-10 block w-full h-full select-none pointer-events-none"
-            aria-label="Portofolio"
+            aria-label="Portfolio"
           >
             <g ref={groupRef}>
               <text
@@ -368,7 +369,7 @@ const DarkToLightTransition = ({ children }) => {
           className="pointer-events-none absolute inset-0 overflow-clip z-0"
           aria-hidden="true"
         >
-          <div className="sticky top-0 h-screen w-full">
+          <div className="sticky top-0 h-[100svh] w-full">
             <TopographicBackground
               className="h-full w-full bg-[#fafafa]"
               lineColor="#a1a1aa"

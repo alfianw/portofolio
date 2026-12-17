@@ -27,26 +27,37 @@ const HeroParallax = () => {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
-    // Lenis smooth scroll synced directly with GSAP ticker
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      prevent: (node) =>
-        Boolean(node?.closest?.("[data-lenis-prevent]")) ||
-        Boolean(node?.closest?.(".custom-scrollbar")) ||
-        Boolean(node?.closest?.(".no-scrollbar")),
-    });
+    // Use native 120Hz hardware touch momentum on mobile touch devices;
+    // attach Lenis smoothWheel only on fine-pointer (mouse/trackpad) devices.
+    const isTouchPrimary =
+      window.matchMedia("(pointer: coarse)").matches &&
+      !window.matchMedia("(pointer: fine)").matches;
 
-    window.lenis = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
+    let lenis = null;
+    let rafTick = null;
 
-    const rafTick = (time) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(rafTick);
-    gsap.ticker.lagSmoothing(0);
+    if (!isTouchPrimary) {
+      lenis = new Lenis({
+        duration: 1.1,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        prevent: (node) =>
+          Boolean(node?.closest?.("[data-lenis-prevent]")) ||
+          Boolean(node?.closest?.(".custom-scrollbar")) ||
+          Boolean(node?.closest?.(".no-scrollbar")),
+      });
+
+      window.lenis = lenis;
+      lenis.on("scroll", ScrollTrigger.update);
+
+      rafTick = (time) => {
+        lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(rafTick);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -72,7 +83,7 @@ const HeroParallax = () => {
               trigger: sectionRef.current,
               start: "top top",
               end: "bottom bottom",
-              scrub: isMobile ? 0.35 : 1,
+              scrub: isMobile ? 0.12 : 1,
             },
           });
 
@@ -193,10 +204,12 @@ const HeroParallax = () => {
     return () => {
       mm.revert();
       ctx.revert();
-      gsap.ticker.remove(rafTick);
-      lenis.destroy();
-      if (window.lenis === lenis) {
-        window.lenis = null;
+      if (rafTick) gsap.ticker.remove(rafTick);
+      if (lenis) {
+        lenis.destroy();
+        if (window.lenis === lenis) {
+          window.lenis = null;
+        }
       }
     };
   }, []);
@@ -266,7 +279,7 @@ const HeroParallax = () => {
           >
             <div className="w-full max-w-4xl mx-auto text-center translate-y-2 sm:translate-y-0">
               <p className="text-[10px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-blue-200/95 mb-2 sm:mb-2.5 drop-shadow-[0_2px_12px_rgba(3,7,18,0.95)]">
-                Welcome to My Portofolio
+                Welcome to My Portfolio
               </p>
 
               <h1

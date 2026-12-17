@@ -210,9 +210,10 @@ const PortfolioSection = () => {
 
   // Well-damped spring eliminates coarse mobile touch-scroll stutter while gliding smoothly on desktop
   const smoothProgress = useSpring(scrollYProgress, {
-    damping: 30,
-    stiffness: 150,
-    mass: 0.35,
+    damping: 28,
+    stiffness: 165,
+    mass: 0.28,
+    restDelta: 0.0005,
   });
 
   const x = useTransform(
@@ -281,7 +282,7 @@ const PortfolioSection = () => {
   return (
     <div
       ref={sectionRef}
-      id="Portofolio-Gallery"
+      id="Portfolio-Gallery"
       className="relative z-10 w-full bg-transparent text-zinc-900"
       style={{ height: sectionHeight }}
     >
@@ -297,7 +298,7 @@ const PortfolioSection = () => {
               className="section-label text-2xl sm:text-3xl md:text-4xl font-black tracking-tight"
               style={{ fontFamily: "var(--font-display)", color: "#09090b" }}
             >
-              Portofolio
+              Portfolio
             </h2>
           </div>
 
@@ -359,12 +360,12 @@ const PortfolioSection = () => {
             <motion.div
               ref={trackRef}
               className={trackClass}
-              style={{ x, backfaceVisibility: "hidden" }}
+              style={{ x, backfaceVisibility: "hidden", contain: "layout style" }}
             >
               {projectsData.map((project, idx) => (
                 <div
                   key={project.slug}
-                  className={`${cardWidthClass} transition-transform duration-300 hover:-translate-y-1`}
+                  className={`${cardWidthClass} transition-transform duration-300 md:hover:-translate-y-1`}
                 >
                   <ProjectCard project={project} eager={idx < 4} />
                 </div>
@@ -376,12 +377,12 @@ const PortfolioSection = () => {
             <motion.div
               ref={trackRef}
               className={trackClass}
-              style={{ x, backfaceVisibility: "hidden" }}
+              style={{ x, backfaceVisibility: "hidden", contain: "layout style" }}
             >
               {experiencesData.map((exp) => (
                 <div
                   key={exp.id}
-                  className={`${cardWidthClass} transition-transform duration-300 hover:-translate-y-1`}
+                  className={`${cardWidthClass} transition-transform duration-300 md:hover:-translate-y-1`}
                 >
                   <ExperienceSlideCard exp={exp} />
                 </div>

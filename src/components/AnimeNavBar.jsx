@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const navItems = [
   { name: "Home", url: "#Home" },
   { name: "About", url: "#About" },
-  { name: "Portfolio", url: "#Portofolio" },
+  { name: "Portfolio", url: "#Portfolio" },
   { name: "Contact", url: "#Contact" },
 ];
 
@@ -26,8 +26,8 @@ const AnimeNavBar = () => {
       rafId = 0;
 
       // Exact light-mode detection matching reference
-      const gallery = document.getElementById("Portofolio-Gallery");
-      const portal = document.getElementById("Portofolio");
+      const gallery = document.getElementById("Portfolio-Gallery");
+      const portal = document.getElementById("Portfolio");
       let light = false;
       if (gallery) {
         const rect = gallery.getBoundingClientRect();
@@ -74,7 +74,7 @@ const AnimeNavBar = () => {
     manualScrollRef.current = true;
     setActiveTab(name);
 
-    const offset = url === "#Portofolio" || url === "#Home" ? 0 : 60;
+    const offset = url === "#Portfolio" || url === "#Home" ? 0 : 60;
     const top = Math.max(
       0,
       target.getBoundingClientRect().top + window.scrollY - offset

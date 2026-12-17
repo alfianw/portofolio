@@ -221,8 +221,8 @@ const AboutSection = () => {
       );
     }
     const target =
-      document.getElementById("Portofolio-Gallery") ||
-      document.getElementById("Portofolio");
+      document.getElementById("Portfolio-Gallery") ||
+      document.getElementById("Portfolio");
     if (!target) return;
     const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY);
     if (window.lenis) {
@@ -287,7 +287,7 @@ const AboutSection = () => {
         className="pointer-events-none absolute inset-0 overflow-clip z-0"
         aria-hidden="true"
       >
-        <div className="sticky top-0 h-screen w-full">
+        <div className="sticky top-0 h-[100svh] w-full">
           <TopographicBackground
             className="h-full w-full bg-[#030712]"
             lineColor="#64748b"
@@ -519,8 +519,7 @@ const AboutSection = () => {
                   ref={expScrollRef}
                   data-lenis-prevent
                   onWheel={(e) => e.stopPropagation()}
-                  className="relative overflow-y-auto px-2 pt-3.5 pb-2 overscroll-contain no-scrollbar"
-                  style={{ maxHeight: "360px" }}
+                  className="relative md:overflow-y-auto md:max-h-[360px] px-2 pt-3.5 pb-2 md:overscroll-contain no-scrollbar"
                 >
                   {experiencesData.map((exp, idx) => {
                     const isFocused = currentExpIdx === idx;
@@ -587,13 +586,13 @@ const AboutSection = () => {
                 </div>
               </div>
 
-              <div className="relative border-t border-dashed border-white/15 pt-3 mt-4 flex items-center justify-center">
+              <div className="relative border-t border-dashed border-white/15 pt-3 mt-4 hidden md:flex items-center justify-center">
                 <button
                   type="button"
                   onClick={scrollExperienceList}
                   className="text-xs font-mono text-zinc-400 tracking-wider flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
                 >
-                  <span>scroll more experience</span>
+                  <span>Scroll more experience</span>
                   <ChevronDown className="w-3.5 h-3.5" />
                 </button>
               </div>

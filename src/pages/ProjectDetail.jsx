@@ -30,7 +30,7 @@ const ProjectDetail = () => {
           Project Not Found
         </h1>
         <p className="text-slate-400 mt-2 max-w-md text-sm">
-          Maaf, proyek yang Anda cari tidak ditemukan atau sudah dipindahkan.
+          Sorry, the project you are looking for could not be found or has been moved.
         </p>
         <Link
           to="/"
@@ -67,7 +67,7 @@ const ProjectDetail = () => {
 
           <div className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-400">
             <Link to="/" className="hover:text-white transition-colors">
-              Portofolio
+              Portfolio
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-blue-300 font-medium truncate max-w-[200px] sm:max-w-none">
