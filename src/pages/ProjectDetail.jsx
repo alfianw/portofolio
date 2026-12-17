@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -21,7 +21,21 @@ const ProjectDetail = () => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
+    try {
+      sessionStorage.setItem("portfolioReturnToProjects", "1");
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
   }, [slug]);
+
+  const handleBackToPortfolio = () => {
+    try {
+      sessionStorage.setItem("portfolioReturnToProjects", "1");
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+    navigate("/", { state: { scrollTo: "Portfolio-Gallery" } });
+  };
 
   if (!project) {
     return (
@@ -32,13 +46,14 @@ const ProjectDetail = () => {
         <p className="text-slate-400 mt-2 max-w-md text-sm">
           Sorry, the project you are looking for could not be found or has been moved.
         </p>
-        <Link
-          to="/"
-          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2c67ed] hover:bg-blue-600 text-white text-sm font-semibold transition-colors"
+        <button
+          type="button"
+          onClick={handleBackToPortfolio}
+          className="cursor-pointer mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2c67ed] hover:bg-blue-600 text-white text-sm font-semibold transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Portfolio
-        </Link>
+        </button>
       </div>
     );
   }
@@ -58,7 +73,7 @@ const ProjectDetail = () => {
         <div className="flex flex-wrap items-center gap-3 mb-10">
           <button
             type="button"
-            onClick={() => navigate("/")}
+            onClick={handleBackToPortfolio}
             className="cursor-pointer group inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-sm font-semibold text-white transition-all"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
@@ -66,9 +81,13 @@ const ProjectDetail = () => {
           </button>
 
           <div className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-400">
-            <Link to="/" className="hover:text-white transition-colors">
+            <button
+              type="button"
+              onClick={handleBackToPortfolio}
+              className="cursor-pointer hover:text-white transition-colors"
+            >
               Portfolio
-            </Link>
+            </button>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-blue-300 font-medium truncate max-w-[200px] sm:max-w-none">
               {project.title}

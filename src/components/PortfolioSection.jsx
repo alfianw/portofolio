@@ -56,6 +56,17 @@ const ProjectCard = React.memo(({ project, eager = false }) => (
           <div className="pt-3 flex items-center justify-between gap-3">
             <Link
               to={`/project/${project.slug}`}
+              onClick={() => {
+                try {
+                  sessionStorage.setItem("portfolioReturnToProjects", "1");
+                  sessionStorage.setItem(
+                    "portfolioReturnScrollY",
+                    String(Math.round(window.scrollY))
+                  );
+                } catch {
+                  // Ignore storage errors in restricted browsing modes
+                }
+              }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-white bg-[#2c67ed] hover:bg-[#1d4ed8] shadow-sm transition-[transform,background-color] duration-200 hover:scale-[1.03] active:scale-95 focus:outline-none"
               style={{ fontFamily: "var(--font-display)" }}
             >
