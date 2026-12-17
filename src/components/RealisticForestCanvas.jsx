@@ -1,4 +1,20 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+
+function useIsMobileViewport() {
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return isMobile;
+}
 
 // Deterministic PRNG for organic, consistent forest composition
 function createRng(seed) {
@@ -329,6 +345,7 @@ function drawFireflies(ctx, fireflies, t, glowSprites, targetLayer) {
 
 export const ForegroundTreelineCanvas = ({ className = "" }) => {
   const canvasRef = useRef(null);
+  const isMobile = useIsMobileViewport();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -336,14 +353,15 @@ export const ForegroundTreelineCanvas = ({ className = "" }) => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const W = 1920;
-    const H = 560;
+    const scale = isMobile ? 0.56 : 1;
+    const W = isMobile ? 960 : 1920;
+    const H = isMobile ? 420 : 560;
     canvas.width = W;
     canvas.height = H;
 
     const rng = createRng(51209);
-    const BASE_H = 340;
-    const POOL_SIZE = 8;
+    const BASE_H = Math.round(340 * scale);
+    const POOL_SIZE = isMobile ? 6 : 8;
 
     const buildPool = (fillColor, rimColor) => {
       const pool = [];
@@ -358,16 +376,20 @@ export const ForegroundTreelineCanvas = ({ className = "" }) => {
     const midPool = buildPool("#071024", "#16294d");
     const frontPool = buildPool("#030712", "#0f1e3a");
 
+    const distantCount = isMobile ? 22 : 34;
+    const midCount = isMobile ? 19 : 30;
+    const frontCount = isMobile ? 16 : 26;
+
     // 1) Misty distant blue-slate conifer ridge
     const distantTrees = [];
-    for (let i = 0; i < 34; i++) {
-      const ratio = i / 33 + (rng() - 0.5) * 0.025;
+    for (let i = 0; i < distantCount; i++) {
+      const ratio = i / (distantCount - 1) + (rng() - 0.5) * 0.025;
       const cx = ratio * W;
       const edge = Math.abs(ratio - 0.5) * 2;
-      const h = 190 + edge * 195 + rng() * 75;
+      const h = (190 + edge * 195 + rng() * 75) * (isMobile ? 0.72 : 1);
       distantTrees.push({
         x: cx,
-        baseY: H + 20,
+        baseY: H + 20 * scale,
         scale: h / BASE_H,
         flipX: rng() > 0.5,
         sprite: distantPool[i % POOL_SIZE],
@@ -378,14 +400,14 @@ export const ForegroundTreelineCanvas = ({ className = "" }) => {
 
     // 2) Mid-dark evergreen band
     const midTrees = [];
-    for (let i = 0; i < 30; i++) {
-      const ratio = i / 29 + (rng() - 0.5) * 0.028;
+    for (let i = 0; i < midCount; i++) {
+      const ratio = i / (midCount - 1) + (rng() - 0.5) * 0.028;
       const cx = ratio * W;
       const edge = Math.abs(ratio - 0.5) * 2;
-      const h = 165 + edge * 180 + rng() * 68;
+      const h = (165 + edge * 180 + rng() * 68) * (isMobile ? 0.72 : 1);
       midTrees.push({
         x: cx,
-        baseY: H + 22,
+        baseY: H + 22 * scale,
         scale: h / BASE_H,
         flipX: rng() > 0.5,
         sprite: midPool[i % POOL_SIZE],
@@ -396,14 +418,14 @@ export const ForegroundTreelineCanvas = ({ className = "" }) => {
 
     // 3) Crisp front #030712 lush pine treeline
     const frontTrees = [];
-    for (let i = 0; i < 26; i++) {
-      const ratio = i / 25 + (rng() - 0.5) * 0.03;
+    for (let i = 0; i < frontCount; i++) {
+      const ratio = i / (frontCount - 1) + (rng() - 0.5) * 0.03;
       const cx = ratio * W;
       const edge = Math.abs(ratio - 0.5) * 2;
-      const h = 135 + edge * 175 + rng() * 65;
+      const h = (135 + edge * 175 + rng() * 65) * (isMobile ? 0.72 : 1);
       frontTrees.push({
         x: cx,
-        baseY: H + 15,
+        baseY: H + 15 * scale,
         scale: h / BASE_H,
         flipX: rng() > 0.5,
         sprite: frontPool[i % POOL_SIZE],
@@ -415,23 +437,24 @@ export const ForegroundTreelineCanvas = ({ className = "" }) => {
     // Tiny blinking fireflies drifting between and in front of the treeline pines
     const glowSprites = createFireflyPalette();
     const fireflies = [];
-    for (let i = 0; i < 28; i++) {
+    const fireflyCount = isMobile ? 16 : 28;
+    for (let i = 0; i < fireflyCount; i++) {
       const ratio = 0.04 + rng() * 0.92;
       const edge = Math.abs(ratio - 0.5) * 2;
       const homeX = ratio * W;
       // Follow the natural contour of the pine treeline (taller on sides, lower in valley)
-      const treeTopY = H - (140 + edge * 190);
-      const homeY = treeTopY + rng() * (H - treeTopY - 40);
+      const treeTopY = H - (140 + edge * 190) * (isMobile ? 0.72 : 1);
+      const homeY = treeTopY + rng() * (H - treeTopY - 30);
       const layer = i % 2 === 0 ? "back" : "front";
       fireflies.push(
         createFirefly(
           rng,
           homeX,
           homeY,
-          layer === "back" ? 1.15 : 1.45,
-          layer === "back" ? 1.85 : 2.3,
-          layer === "back" ? 65 : 95,
-          layer === "back" ? 36 : 52,
+          (layer === "back" ? 1.15 : 1.45) * (isMobile ? 0.85 : 1),
+          (layer === "back" ? 1.85 : 2.3) * (isMobile ? 0.85 : 1),
+          (layer === "back" ? 65 : 95) * scale,
+          (layer === "back" ? 36 : 52) * scale,
           layer
         )
       );
@@ -538,7 +561,7 @@ export const ForegroundTreelineCanvas = ({ className = "" }) => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, []);
+  }, [isMobile]);
 
   return (
     <canvas
@@ -551,6 +574,7 @@ export const ForegroundTreelineCanvas = ({ className = "" }) => {
 
 export const ForestPortalCanvas = ({ className = "" }) => {
   const canvasRef = useRef(null);
+  const isMobile = useIsMobileViewport();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -558,22 +582,31 @@ export const ForestPortalCanvas = ({ className = "" }) => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const W = 1920;
-    const H = 1080;
+    // Portrait-proportioned canvas on mobile so left/right framing pines & boughs
+    // remain clearly visible around the screen edges without crowding the center title
+    const W = isMobile ? 780 : 1920;
+    const H = isMobile ? 1360 : 1080;
     canvas.width = W;
     canvas.height = H;
 
     const rng = createRng(99431);
 
     // Mid-depth framing spruce trees with subtle moonlit slate rim so silhouette pops cleanly
-    const midSpecs = [
-      { x: 310, h: 660, r: 165, c: "#060e20", rim: "#1a335c", amp: 0.014 },
-      { x: 425, h: 480, r: 132, c: "#050b19", rim: "#162b4d", amp: 0.015 },
-      { x: 525, h: 310, r: 98, c: "#040915", rim: "#132544", amp: 0.016 },
-      { x: 1610, h: 645, r: 162, c: "#060e20", rim: "#1a335c", amp: 0.014 },
-      { x: 1495, h: 465, r: 128, c: "#050b19", rim: "#162b4d", amp: 0.015 },
-      { x: 1395, h: 295, r: 94, c: "#040915", rim: "#132544", amp: 0.016 },
-    ];
+    const midSpecs = isMobile
+      ? [
+          { x: 118, h: 610, r: 96, c: "#060e20", rim: "#1a335c", amp: 0.013 },
+          { x: 178, h: 410, r: 74, c: "#050b19", rim: "#162b4d", amp: 0.015 },
+          { x: 662, h: 595, r: 94, c: "#060e20", rim: "#1a335c", amp: 0.013 },
+          { x: 602, h: 395, r: 72, c: "#050b19", rim: "#162b4d", amp: 0.015 },
+        ]
+      : [
+          { x: 310, h: 660, r: 165, c: "#060e20", rim: "#1a335c", amp: 0.014 },
+          { x: 425, h: 480, r: 132, c: "#050b19", rim: "#162b4d", amp: 0.015 },
+          { x: 525, h: 310, r: 98, c: "#040915", rim: "#132544", amp: 0.016 },
+          { x: 1610, h: 645, r: 162, c: "#060e20", rim: "#1a335c", amp: 0.014 },
+          { x: 1495, h: 465, r: 128, c: "#050b19", rim: "#162b4d", amp: 0.015 },
+          { x: 1395, h: 295, r: 94, c: "#040915", rim: "#132544", amp: 0.016 },
+        ];
     const midTrees = midSpecs.map((t) => ({
       x: t.x,
       baseY: H + 30,
@@ -583,14 +616,21 @@ export const ForestPortalCanvas = ({ className = "" }) => {
     }));
 
     // Tall looming foreground framing pines on left & right edges
-    const closeSpecs = [
-      { x: 10, h: 1120, r: 265, c: "#02050d", rim: "#10213d", amp: 0.017 },
-      { x: 135, h: 980, r: 235, c: "#030712", rim: "#142747", amp: 0.02 },
-      { x: 235, h: 800, r: 195, c: "#030816", rim: "#172d52", amp: 0.022 },
-      { x: 1910, h: 1130, r: 265, c: "#02050d", rim: "#10213d", amp: 0.017 },
-      { x: 1785, h: 965, r: 230, c: "#030712", rim: "#142747", amp: 0.02 },
-      { x: 1685, h: 785, r: 190, c: "#030816", rim: "#172d52", amp: 0.022 },
-    ];
+    const closeSpecs = isMobile
+      ? [
+          { x: -12, h: 1180, r: 132, c: "#02050d", rim: "#10213d", amp: 0.015 },
+          { x: 52, h: 900, r: 112, c: "#030712", rim: "#142747", amp: 0.018 },
+          { x: 792, h: 1170, r: 132, c: "#02050d", rim: "#10213d", amp: 0.015 },
+          { x: 728, h: 885, r: 110, c: "#030712", rim: "#142747", amp: 0.018 },
+        ]
+      : [
+          { x: 10, h: 1120, r: 265, c: "#02050d", rim: "#10213d", amp: 0.017 },
+          { x: 135, h: 980, r: 235, c: "#030712", rim: "#142747", amp: 0.02 },
+          { x: 235, h: 800, r: 195, c: "#030816", rim: "#172d52", amp: 0.022 },
+          { x: 1910, h: 1130, r: 265, c: "#02050d", rim: "#10213d", amp: 0.017 },
+          { x: 1785, h: 965, r: 230, c: "#030712", rim: "#142747", amp: 0.02 },
+          { x: 1685, h: 785, r: 190, c: "#030816", rim: "#172d52", amp: 0.022 },
+        ];
     const closeTrees = closeSpecs.map((t) => ({
       x: t.x,
       baseY: H + 40,
@@ -600,47 +640,67 @@ export const ForestPortalCanvas = ({ className = "" }) => {
     }));
 
     // Lush overhanging evergreen boughs framing the upper-left and upper-right corners
-    const boughs = [
-      {
-        ...createCanopyBoughSprite(-20, 10, 480, 175, 22, "#02050d", rng, "#112340"),
-        phase: 0.4,
-        amp: 0.018,
-      },
-      {
-        ...createCanopyBoughSprite(140, -15, 610, 95, 16, "#030712", rng, "#15294a"),
-        phase: 1.7,
-        amp: 0.022,
-      },
-      {
-        ...createCanopyBoughSprite(1940, 10, 1440, 170, 22, "#02050d", rng, "#112340"),
-        phase: 2.9,
-        amp: 0.018,
-      },
-      {
-        ...createCanopyBoughSprite(1780, -15, 1310, 90, 16, "#030712", rng, "#15294a"),
-        phase: 4.1,
-        amp: 0.022,
-      },
-    ];
+    const boughs = isMobile
+      ? [
+          {
+            ...createCanopyBoughSprite(-18, 6, 215, 118, 13, "#02050d", rng, "#112340"),
+            phase: 0.4,
+            amp: 0.018,
+          },
+          {
+            ...createCanopyBoughSprite(798, 6, 565, 118, 13, "#02050d", rng, "#112340"),
+            phase: 2.9,
+            amp: 0.018,
+          },
+        ]
+      : [
+          {
+            ...createCanopyBoughSprite(-20, 10, 480, 175, 22, "#02050d", rng, "#112340"),
+            phase: 0.4,
+            amp: 0.018,
+          },
+          {
+            ...createCanopyBoughSprite(140, -15, 610, 95, 16, "#030712", rng, "#15294a"),
+            phase: 1.7,
+            amp: 0.022,
+          },
+          {
+            ...createCanopyBoughSprite(1940, 10, 1440, 170, 22, "#02050d", rng, "#112340"),
+            phase: 2.9,
+            amp: 0.018,
+          },
+          {
+            ...createCanopyBoughSprite(1780, -15, 1310, 90, 16, "#030712", rng, "#15294a"),
+            phase: 4.1,
+            amp: 0.022,
+          },
+        ];
 
     // Close-up fireflies fluttering gracefully around the left & right framing pines
     // (kept around the forest edges so the center hero title remains crisp and clear)
     const glowSprites = createFireflyPalette();
     const portalFireflies = [];
-    for (let i = 0; i < 18; i++) {
-      const isLeft = i < 9;
-      const homeX = isLeft ? 55 + rng() * 440 : W - 55 - rng() * 440;
-      const homeY = 260 + rng() * 720;
+    const portalFireflyCount = isMobile ? 12 : 18;
+    for (let i = 0; i < portalFireflyCount; i++) {
+      const isLeft = i < portalFireflyCount / 2;
+      const homeX = isMobile
+        ? isLeft
+          ? 24 + rng() * 145
+          : W - 24 - rng() * 145
+        : isLeft
+          ? 55 + rng() * 440
+          : W - 55 - rng() * 440;
+      const homeY = isMobile ? 360 + rng() * 880 : 260 + rng() * 720;
       const layer = i % 2 === 0 ? "back" : "front";
       portalFireflies.push(
         createFirefly(
           rng,
           homeX,
           homeY,
-          layer === "back" ? 1.5 : 1.9,
-          layer === "back" ? 2.2 : 2.9,
-          layer === "back" ? 85 : 120,
-          layer === "back" ? 55 : 82,
+          layer === "back" ? 1.4 : 1.8,
+          layer === "back" ? 2.1 : 2.7,
+          isMobile ? 48 : layer === "back" ? 85 : 120,
+          isMobile ? 46 : layer === "back" ? 55 : 82,
           layer
         )
       );
@@ -764,7 +824,7 @@ export const ForestPortalCanvas = ({ className = "" }) => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, []);
+  }, [isMobile]);
 
   return (
     <canvas

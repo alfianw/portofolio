@@ -128,25 +128,29 @@ const ProjectDetail = () => {
 
             {/* Action Buttons */}
             <div className="flex flex-wrap gap-3 pt-2">
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#2c67ed] to-[#3c84f6] text-white text-sm font-semibold shadow-[0_10px_28px_rgba(44,103,237,0.4)] hover:-translate-y-0.5 transition-all"
-              >
-                <ExternalLink className="w-4 h-4" />
-                Live Demo
-              </a>
+              {project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#2c67ed] to-[#3c84f6] text-white text-sm font-semibold shadow-[0_10px_28px_rgba(44,103,237,0.4)] hover:-translate-y-0.5 transition-all"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Live Demo
+                </a>
+              )}
 
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white text-sm font-semibold hover:-translate-y-0.5 transition-all"
-              >
-                <FaGithub className="w-4 h-4" />
-                Source Code
-              </a>
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white text-sm font-semibold hover:-translate-y-0.5 transition-all"
+                >
+                  <FaGithub className="w-4 h-4" />
+                  Source Code
+                </a>
+              )}
             </div>
 
             {/* Technologies Used */}

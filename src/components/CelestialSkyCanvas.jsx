@@ -63,8 +63,11 @@ const CelestialSkyCanvas = ({ className = "" }) => {
     if (!ctx) return;
 
     // Exact 1:1 intrinsic aspect ratio with hero-night-mountains.jpg (1920x1281)
-    const W = 1920;
-    const H = 1281;
+    // Use half-scale on mobile (<768px) for 75% lighter GPU fill rate while staying razor-sharp
+    const isMobile = window.innerWidth < 768;
+    const scaleFactor = isMobile ? 0.5 : 1;
+    const W = Math.round(1920 * scaleFactor);
+    const H = Math.round(1281 * scaleFactor);
     canvas.width = W;
     canvas.height = H;
 
@@ -77,7 +80,7 @@ const CelestialSkyCanvas = ({ className = "" }) => {
       mCtx.save();
       mCtx.fillStyle = "#000000";
       mCtx.shadowColor = "#000000";
-      mCtx.shadowBlur = 20;
+      mCtx.shadowBlur = 20 * scaleFactor;
       mCtx.beginPath();
       mCtx.moveTo(-30, H + 30);
       mCtx.lineTo(-30, MOUNTAIN_RIDGE[0][1] * H);
@@ -96,12 +99,12 @@ const CelestialSkyCanvas = ({ className = "" }) => {
     const poleX = W * 0.5;
     const poleY = H * 1.48;
     const minR = H * 0.76;
-    const maxR = Math.hypot(W * 0.52, poleY + 40);
+    const maxR = Math.hypot(W * 0.52, poleY + 40 * scaleFactor);
     const TWO_PI = Math.PI * 2;
     const ROTATION_SPEED = 0.011; // rad/s: gentle, clearly visible celestial rotation
 
     const rng = createRng(772025);
-    const STAR_COUNT = 1050;
+    const STAR_COUNT = isMobile ? 650 : 1050;
     const stars = [];
 
     for (let i = 0; i < STAR_COUNT; i++) {
@@ -118,18 +121,18 @@ const CelestialSkyCanvas = ({ className = "" }) => {
 
       if (tierRoll > 0.935) {
         // Bright hero stars with delicate diffraction cross glint
-        size = 2.0 + rng() * 1.3;
+        size = (2.0 + rng() * 1.3) * (isMobile ? 0.72 : 1);
         baseAlpha = 0.78 + rng() * 0.22;
         isHero = true;
         hasGlow = true;
       } else if (tierRoll > 0.72) {
         // Medium twinkling stars
-        size = 1.25 + rng() * 0.9;
+        size = (1.25 + rng() * 0.9) * (isMobile ? 0.72 : 1);
         baseAlpha = 0.58 + rng() * 0.34;
         hasGlow = true;
       } else {
         // Crisp distant pinpoint stars
-        size = 0.65 + rng() * 0.75;
+        size = (0.65 + rng() * 0.75) * (isMobile ? 0.75 : 1);
         baseAlpha = 0.34 + rng() * 0.44;
       }
 
@@ -167,7 +170,7 @@ const CelestialSkyCanvas = ({ className = "" }) => {
       const startX = W * (0.18 + Math.random() * 0.52);
       const startY = H * (0.06 + Math.random() * 0.22);
       const angle = 0.42 + Math.random() * 0.35; // downward-right glide
-      const distance = 260 + Math.random() * 240;
+      const distance = (260 + Math.random() * 240) * scaleFactor;
       const duration = 0.75 + Math.random() * 0.45;
       meteor = {
         startX,

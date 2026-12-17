@@ -1,3 +1,6 @@
+import putoiPnjImage from "../assets/putoi-pnj.png";
+import kitaskuImage from "../assets/kitasku.png";
+import fasqindoImage from "../assets/fasqindo.png";
 import nftImage from "../assets/nft.png";
 import baydulsImage from "../assets/bayduls.png";
 import movieKuyImage from "../assets/movieKuy.png";
@@ -10,6 +13,7 @@ import ecommerceProductImage from "../assets/ecommerce-product-page-main.png";
 import bandarPlastikImage from "../assets/bandarplastik.png";
 import bookshelfImage from "../assets/book.png";
 
+import golangIcon from "../assets/skills/golang.svg";
 import angularIcon from "../assets/skills/angular.svg";
 import reactIcon from "../assets/skills/react.svg";
 import javaIcon from "../assets/skills/java.svg";
@@ -103,6 +107,7 @@ export const educationData = [
 
 export const skillsData = [
   { name: "Java", icon: javaIcon, category: "Backend" },
+  { name: "Golang", icon: golangIcon, category: "Backend" },
   { name: "Quarkus", icon: quarkusIcon, category: "Backend" },
   { name: "NestJS", icon: nestjsIcon, category: "Backend" },
   { name: "Node.js", icon: nodejsIcon, category: "Backend" },
@@ -181,6 +186,60 @@ export const experiencesData = [
 ];
 
 export const projectsData = [
+  {
+    slug: "putoi-tik-pnj",
+    title: "PUTOI-TIK PNJ",
+    category: "Company Profile & Bootcamp",
+    image: putoiPnjImage,
+    demoUrl: "https://putoi.pnj.ac.id/",
+    shortDesc:
+      "Official company profile and bootcamp registration platform for PUTOI-TIK Politeknik Negeri Jakarta — built with Java Spring Boot, ReactJS, and PostgreSQL.",
+    description:
+      "Developed the official institutional company profile and industry-standard training/bootcamp registration system for PUTOI-TIK (Center of Excellence), Department of Electrical Engineering, Politeknik Negeri Jakarta. Engineered end-to-end with Java Spring Boot RESTful APIs and PostgreSQL on the backend, paired with a modern ReactJS frontend supporting program listings, news, gallery, user authentication, and participant registration.",
+    tech: ["Java Spring Boot", "ReactJS", "PostgreSQL", "Tailwind CSS"],
+    features: [
+      "Full-stack bootcamp & competency training registration system with account sign-up and login",
+      "Java Spring Boot backend APIs and PostgreSQL database managing courses, services, news, and registrants",
+      "Clean, responsive ReactJS institutional profile showcasing training programs, services, instructors, and gallery",
+      "Built for students, alumni, and public participants under Politeknik Negeri Jakarta",
+    ],
+  },
+  {
+    slug: "kitasku-id",
+    title: "KITASKU.ID",
+    category: "Company Profile",
+    image: kitaskuImage,
+    demoUrl: "https://kitasku.id/",
+    shortDesc:
+      "Full-stack corporate company profile website for KITASKU.ID immigration, licensing, and legal permit services — built with Golang, ReactJS, and PostgreSQL.",
+    description:
+      "Designed and engineered a modern, full-stack company profile platform for KITASKU.ID covering immigration, business licensing, and legal permit services. Powered by a high-performance Golang REST API backend with PostgreSQL for dynamic content management (services, news, gallery, and process flows) and a refined, multi-language ReactJS frontend with instant WhatsApp consultation.",
+    tech: ["Golang", "ReactJS", "PostgreSQL", "REST API"],
+    features: [
+      "Golang backend API integrated with PostgreSQL database for dynamic news, services, and gallery content",
+      "Responsive ReactJS company profile with multi-language support (English & Indonesian)",
+      "Structured service catalog, step-by-step permit process, and client gallery sections",
+      "Direct WhatsApp consultation CTA and inquiry channels optimized for lead conversion",
+    ],
+  },
+  {
+    slug: "fasqindo-mandiri-bersama",
+    title: "PT. Fasqindo Mandiri Bersama",
+    category: "Company Profile",
+    image: fasqindoImage,
+    demoUrl: "https://www.fasqindo.com/",
+    shortDesc:
+      "Full-stack company profile web application for PT. Fasqindo Mandiri Bersama (FMB Formalities) specializing in visa, stay permit, and work permit services in Indonesia.",
+    description:
+      "Built the official company profile website for PT. Fasqindo Mandiri Bersama (FMB Formalities), serving expatriates and corporate clients with visa, KITAS/stay permit, and work permit formalities across Indonesia. Developed end-to-end using Golang for backend APIs, PostgreSQL for persistent content storage, and ReactJS for a clean, trustworthy corporate presentation.",
+    tech: ["Golang", "ReactJS", "PostgreSQL", "REST API"],
+    features: [
+      "Fast and reliable Golang backend services backed by PostgreSQL relational database",
+      "Clean, authoritative ReactJS frontend tailored for corporate & expatriate clients",
+      "Comprehensive Services, Process, Gallery, News, and Contact modules",
+      "Integrated WhatsApp consultation CTA and floating quick-chat support",
+    ],
+  },
   {
     slug: "bandar-plastik-indonesia",
     title: "Bandar Plastik Indonesia",

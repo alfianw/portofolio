@@ -24,7 +24,7 @@ const tabs = [
   { label: "Tech Stack", icon: Cpu },
 ];
 
-const ProjectCard = React.memo(({ project }) => (
+const ProjectCard = React.memo(({ project, eager = false }) => (
   <div className="group relative w-full h-full">
     <div className="relative overflow-hidden rounded-2xl bg-white soft-card-shadow h-full flex flex-col justify-between">
       <div className="relative p-4 sm:p-5 z-10 flex flex-col justify-between h-full">
@@ -33,7 +33,7 @@ const ProjectCard = React.memo(({ project }) => (
             <img
               src={project.image}
               alt={project.title}
-              loading="lazy"
+              loading={eager ? "eager" : "lazy"}
               decoding="async"
               className="w-full h-full object-cover aspect-[16/10] md:aspect-[16/8]"
             />
@@ -160,12 +160,23 @@ const TechLogoGrid = React.memo(() => (
 const PortfolioSection = () => {
   const [activeTab, setActiveTab] = useState(0);
   const [maxScroll, setMaxScroll] = useState(0);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
 
   const isHorizontalTab = activeTab === 0 || activeTab === 1;
   const currentLength =
     activeTab === 0 ? projectsData.length : activeTab === 1 ? experiencesData.length : 0;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     if (!isHorizontalTab || !trackRef.current) {
@@ -197,15 +208,16 @@ const PortfolioSection = () => {
     offset: ["start start", "end end"],
   });
 
+  // Well-damped spring eliminates coarse mobile touch-scroll stutter while gliding smoothly on desktop
   const smoothProgress = useSpring(scrollYProgress, {
-    damping: 38,
-    stiffness: 320,
-    mass: 0.2,
+    damping: 30,
+    stiffness: 150,
+    mass: 0.35,
   });
 
   const x = useTransform(
     smoothProgress,
-    [0.04, 0.96],
+    [0.03, 0.97],
     [0, -Math.max(1, maxScroll)]
   );
 
@@ -241,13 +253,15 @@ const PortfolioSection = () => {
     return () => window.removeEventListener("changeTab", onChangeTab);
   }, [resetToGalleryStart]);
 
+  const scrollPace = isMobile ? 0.82 : 1.05;
+
   const nudgeHorizontal = (dir) => {
     if (!sectionRef.current || maxScroll <= 0) return;
-    const cardStep = window.innerWidth >= 768 ? 470 : 340;
-    const totalScrollable = Math.round(1.08 * maxScroll);
+    const cardStep = window.innerWidth >= 768 ? 470 : 320;
+    const totalScrollable = Math.round(scrollPace * maxScroll);
     const deltaY = (cardStep / maxScroll) * totalScrollable;
     if (window.lenis) {
-      window.lenis.scrollTo(window.scrollY + dir * deltaY, { duration: 0.5 });
+      window.lenis.scrollTo(window.scrollY + dir * deltaY, { duration: 0.55 });
     } else {
       window.scrollBy({ top: dir * deltaY, behavior: "smooth" });
     }
@@ -256,7 +270,7 @@ const PortfolioSection = () => {
   const sectionHeight = !isHorizontalTab
     ? "auto"
     : maxScroll > 0
-      ? `calc(100svh + ${Math.round(1.05 * maxScroll)}px)`
+      ? `calc(100svh + ${Math.round(scrollPace * maxScroll)}px)`
       : "calc(100svh + 1200px)";
 
   const trackClass =
@@ -342,20 +356,28 @@ const PortfolioSection = () => {
           )}
 
           {activeTab === 0 && (
-            <motion.div ref={trackRef} className={trackClass} style={{ x }}>
-              {projectsData.map((project) => (
+            <motion.div
+              ref={trackRef}
+              className={trackClass}
+              style={{ x, backfaceVisibility: "hidden" }}
+            >
+              {projectsData.map((project, idx) => (
                 <div
                   key={project.slug}
                   className={`${cardWidthClass} transition-transform duration-300 hover:-translate-y-1`}
                 >
-                  <ProjectCard project={project} />
+                  <ProjectCard project={project} eager={idx < 4} />
                 </div>
               ))}
             </motion.div>
           )}
 
           {activeTab === 1 && (
-            <motion.div ref={trackRef} className={trackClass} style={{ x }}>
+            <motion.div
+              ref={trackRef}
+              className={trackClass}
+              style={{ x, backfaceVisibility: "hidden" }}
+            >
               {experiencesData.map((exp) => (
                 <div
                   key={exp.id}
@@ -369,6 +391,33 @@ const PortfolioSection = () => {
 
           {activeTab === 2 && <TechLogoGrid />}
         </div>
+
+        {/* Compact Mobile Quick-Slide Controls */}
+        {isHorizontalTab && maxScroll > 0 && (
+          <div className="flex lg:hidden items-center justify-center gap-3 pb-6 pt-1 z-20 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => nudgeHorizontal(-1)}
+              className="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-md active:scale-95 transition-transform cursor-pointer"
+              style={{ background: "#2c67ed" }}
+              aria-label="Previous card"
+            >
+              <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
+            </button>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 select-none">
+              Scroll or Tap
+            </span>
+            <button
+              type="button"
+              onClick={() => nudgeHorizontal(1)}
+              className="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-md active:scale-95 transition-transform cursor-pointer"
+              style={{ background: "#2c67ed" }}
+              aria-label="Next card"
+            >
+              <ChevronRight className="w-5 h-5 stroke-[2.5]" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

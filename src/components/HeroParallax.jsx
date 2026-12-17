@@ -72,7 +72,7 @@ const HeroParallax = () => {
               trigger: sectionRef.current,
               start: "top top",
               end: "bottom bottom",
-              scrub: 1,
+              scrub: isMobile ? 0.35 : 1,
             },
           });
 
@@ -241,7 +241,7 @@ const HeroParallax = () => {
           <div
             ref={mistLayerRef}
             data-parallax-layer="2"
-            className="absolute inset-0 w-full h-full will-change-transform z-[10] pointer-events-none opacity-15"
+            className="absolute inset-0 w-full h-full will-change-transform z-[10] pointer-events-none opacity-8 sm:opacity-15"
           >
             <img
               src={cloudImg}

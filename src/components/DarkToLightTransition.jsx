@@ -135,9 +135,15 @@ const DarkToLightTransition = ({ children }) => {
     let baseScale = 1;
     let maxScale = 58;
 
-    const measure = () => {
-      vw = window.innerWidth;
-      vh = window.innerHeight;
+    const measure = (force = false) => {
+      const nextVw = window.innerWidth;
+      const nextVh = window.innerHeight;
+      // Ignore small mobile browser URL-bar height shifts mid-scroll to prevent visual jumps
+      if (!force && geom && Math.abs(nextVw - vw) < 2 && Math.abs(nextVh - vh) < 120) {
+        return;
+      }
+      vw = nextVw;
+      vh = nextVh;
       svg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
 
       geom = findSolidPointInLetterF(WORD, FONT_FAMILY);
@@ -156,18 +162,22 @@ const DarkToLightTransition = ({ children }) => {
     };
 
     let rafId = 0;
+    let targetProgress = 0;
+    let currentProgress = 0;
+    let lastTs = 0;
 
-    const update = () => {
-      rafId = 0;
-      if (!geom) return;
-
+    const getScrollProgress = () => {
       const rect = portal.getBoundingClientRect();
       const scrollRange = Math.max(1, portal.offsetHeight - window.innerHeight);
-      const rawProgress = clamp01(-rect.top / scrollRange);
+      return clamp01(-rect.top / scrollRange);
+    };
 
-      portal.dataset.gpProgress = rawProgress.toFixed(3);
+    const applyProgress = (progress) => {
+      if (!geom) return;
+
+      portal.dataset.gpProgress = progress.toFixed(3);
       setDarkPaused((prev) => {
-        const next = rawProgress >= 0.82;
+        const next = progress >= 0.82;
         return prev !== next ? next : prev;
       });
 
@@ -177,13 +187,13 @@ const DarkToLightTransition = ({ children }) => {
           `translate(${vw / 2} ${vh / 2}) scale(${baseScale}) translate(${-geom.wordCenterX} ${-geom.wordCenterY})`
         );
         if (whiteVeilRef.current) {
-          whiteVeilRef.current.style.opacity = rawProgress >= 0.5 ? "1" : "0";
+          whiteVeilRef.current.style.opacity = progress >= 0.5 ? "1" : "0";
         }
         return;
       }
 
       // Stage 1 (0% -> 76%): Smooth zoom into letter "F" while rotating gently clockwise to the RIGHT (+5 deg)
-      const zoomT = clamp01(rawProgress / 0.76);
+      const zoomT = clamp01(progress / 0.76);
       const eased = Math.pow(zoomT, 1.35);
 
       const scale = Math.exp(
@@ -211,33 +221,63 @@ const DarkToLightTransition = ({ children }) => {
 
       // Stage 2 (68% -> 80%): Pure #fafafa veil guarantees 100% solid white across all 4 corners
       if (whiteVeilRef.current) {
-        const whiteOpacity = smoothstep(0.68, 0.8, rawProgress);
+        const whiteOpacity = smoothstep(0.68, 0.8, progress);
         whiteVeilRef.current.style.opacity = whiteOpacity.toFixed(3);
       }
 
       // Stage 3 (84% -> 96%): Only AFTER screen is 100% pure white, reveal light topographic lines!
       if (lightTopoRef.current) {
-        const topoOpacity = smoothstep(0.84, 0.96, rawProgress);
+        const topoOpacity = smoothstep(0.84, 0.96, progress);
         lightTopoRef.current.style.opacity = topoOpacity.toFixed(3);
       }
     };
 
+    const tick = (ts) => {
+      rafId = 0;
+      targetProgress = getScrollProgress();
+      const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+      lastTs = ts;
+
+      // Exponential smoothing makes mobile touch scrolling glide as smoothly as desktop Lenis
+      const diff = targetProgress - currentProgress;
+      if (prefersReducedMotion || Math.abs(diff) < 0.0006) {
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
+        lastTs = 0;
+      } else {
+        const factor = 1 - Math.exp(-18 * dt);
+        currentProgress += diff * factor;
+        applyProgress(currentProgress);
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
     const handleResize = () => {
-      measure();
-      update();
+      measure(false);
+      targetProgress = getScrollProgress();
+      currentProgress = targetProgress;
+      applyProgress(currentProgress);
     };
 
     const schedule = () => {
-      if (!rafId) rafId = requestAnimationFrame(update);
+      targetProgress = getScrollProgress();
+      if (!rafId) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
     };
 
-    measure();
-    update();
+    measure(true);
+    targetProgress = getScrollProgress();
+    currentProgress = targetProgress;
+    applyProgress(currentProgress);
 
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
-        measure();
-        update();
+        measure(true);
+        targetProgress = getScrollProgress();
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
       });
     }
 

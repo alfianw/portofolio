@@ -99,18 +99,28 @@ const TopographicBackground = ({
     let cols = 0;
     let rows = 0;
     let cell = 24;
+    let isMobileViewport = window.innerWidth < 768;
     let field = new Float32Array(0);
+    let isVisible = true;
+    let isPageVisible = !document.hidden;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
+      isMobileViewport = window.innerWidth < 768;
+      const dpr = isMobileViewport ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      const nextW = Math.max(1, Math.floor(rect.width));
+      const nextH = Math.max(1, Math.floor(rect.height));
+      // Ignore small mobile browser URL-bar height shifts to prevent mid-scroll canvas reset
+      if (width > 0 && Math.abs(nextW - width) < 2 && Math.abs(nextH - height) < 120) {
+        return;
+      }
+      width = nextW;
+      height = nextH;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      cell = width < 768 ? 28 : 24;
+      cell = isMobileViewport ? 34 : 24;
       cols = Math.ceil(width / cell) + 2;
       rows = Math.ceil(height / cell) + 2;
       field = new Float32Array(cols * rows);
@@ -121,16 +131,28 @@ const TopographicBackground = ({
 
     let time = 0;
     let lastTs = performance.now();
+    let lastPaintTs = 0;
 
     const drawFrame = (ts) => {
+      if (!isVisible || !isPageVisible) {
+        rafId = 0;
+        lastTs = ts;
+        return;
+      }
+
       const dt = Math.min((ts - lastTs) / 1000, 0.05);
       lastTs = ts;
+
+      // Throttle slow-moving contour repaints on mobile to ~30fps for buttery touch scrolling
+      const minInterval = isMobileViewport ? 33 : 0;
+      const shouldPaint = !pausedRef.current && ts - lastPaintTs >= minInterval;
 
       if (!pausedRef.current && !prefersReducedMotion) {
         time += dt * speed;
       }
 
-      if (!pausedRef.current) {
+      if (shouldPaint) {
+        lastPaintTs = ts;
         ctx.clearRect(0, 0, width, height);
 
         const scaleX = 0.0026;
@@ -232,15 +254,41 @@ const TopographicBackground = ({
         ctx.stroke();
       }
 
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && isVisible && isPageVisible) {
+        rafId = requestAnimationFrame(drawFrame);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (!rafId && isVisible && isPageVisible) {
+        lastTs = performance.now();
         rafId = requestAnimationFrame(drawFrame);
       }
     };
 
-    rafId = requestAnimationFrame(drawFrame);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) startLoop();
+      },
+      { rootMargin: "150px" }
+    );
+    observer.observe(canvas);
+
+    const handleVisibility = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) startLoop();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("resize", resize);
     };
   }, [lineColor, lineOpacity, levels, speed]);
