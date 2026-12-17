@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: "Space Grotesk", "Verdana", system-ui, -apple-system, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Verdana", system-ui, -apple-system, sans-serif;
+  --col-bg: #030712;
+  --col-bg2: #07071a;
+  --col-blue: #2c67ed;
+  --col-blue-light: #3c84f6;
+  --col-teal: #10b981;
+  --col-pink: #ec4899;
+  --col-white: #f0f0ff;
+  --col-muted: #c0c0dc;
+  --col-border: rgba(255, 255, 255, 0.08);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--col-bg);
+  color: var(--col-white);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.grad-vi {
+  color: var(--col-blue);
+}
+
+.section-label {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 5vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+}
+
+/* Exact layered soft shadows from reference */
+.soft-tabbar-shadow {
+  box-shadow:
+    0 72px 46px rgba(0, 0, 0, 0.03),
+    0 34px 34px rgba(0, 0, 0, 0.07),
+    0 10px 22px rgba(0, 0, 0, 0.09),
+    0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.soft-card-shadow {
+  box-shadow:
+    0 187px 75px rgba(0, 0, 0, 0.012),
+    0 105px 63px rgba(0, 0, 0, 0.05),
+    0 47px 47px rgba(0, 0, 0, 0.09),
+    0 12px 26px rgba(0, 0, 0, 0.10),
+    0 2px 12px rgba(0, 0, 0, 0.05);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.soft-card-shadow:hover {
+  box-shadow:
+    0 187px 75px rgba(0, 0, 0, 0.02),
+    0 105px 63px rgba(0, 0, 0, 0.06),
+    0 52px 50px rgba(0, 0, 0, 0.11),
+    0 16px 30px rgba(0, 0, 0, 0.12),
+    0 3px 14px rgba(0, 0, 0, 0.06);
+}
+
+/* Custom visible scrollbar for comments feed only */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(44, 103, 237, 0.45) rgba(15, 23, 42, 0.04);
+}
+.custom-scrollbar::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.04);
+  border-radius: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(44, 103, 237, 0.45);
+  border-radius: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(44, 103, 237, 0.7);
+}
+
+/* Hidden scrollbar helper for Experience timeline */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Animated blobs for Project Detail page */
+@keyframes blobFloat {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -40px) scale(1.08);
+  }
+  66% {
+    transform: translate(-25px, 25px) scale(0.94);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+.animate-blob {
+  animation: blobFloat 9s infinite ease-in-out;
+}
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+/* ============================================================================
+   Obsidian macOS Glass Folder (matching reference .gf-root architecture)
+   ============================================================================ */
+.gf-root {
+  --gf-px: 0;
+  --gf-py: 0;
+  --gf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gf-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  width: 100%;
+  max-width: 316px;
+  height: 248px;
+  isolation: isolate;
+  user-select: none;
+}
+
+.gf-tilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  transition: transform 0.22s linear;
+  transform-style: preserve-3d;
+}
+
+.gf-root:hover .gf-tilt {
+  transform: perspective(1400px) rotateX(calc(var(--gf-py) * -4deg))
+    rotateY(calc(var(--gf-px) * 5deg));
+}
+
+.gf-shadow {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -16px;
+  height: 76px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0) 72%
+  );
+  transform: translateX(calc(var(--gf-px) * -6px));
+  pointer-events: none;
+}
+
+.gf-tab {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  width: 106px;
+  height: 28px;
+  border-radius: 14px 16px 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(46, 51, 64, 0.95) 0%,
+    rgba(24, 27, 36, 0.96) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: none;
+}
+
+.gf-back {
+  position: absolute;
+  inset: 26px 0 0 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(36, 39, 48, 0.92) 0%,
+    rgba(15, 17, 23, 0.97) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+.gf-back-sheen {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 26%),
+    radial-gradient(120% 80% at 80% 0%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 60%);
+  pointer-events: none;
+}
+
+.gf-files {
+  position: absolute;
+  inset: 42px 22px 26px 22px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.gf-photo-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.65);
+  transform-origin: 50% 100%;
+  transition: transform 0.52s var(--gf-spring), box-shadow 0.45s var(--gf-ease);
+}
+
+.gf-photo-sheet-0 {
+  transform: translateY(-6px) rotate(-3.5deg) scale(0.93);
+  z-index: 1;
+}
+.gf-photo-sheet-1 {
+  transform: translateY(-12px) rotate(0.8deg) scale(0.96);
+  z-index: 2;
+}
+.gf-photo-sheet-2 {
+  transform: translateY(-8px) rotate(4deg) scale(0.94);
+  z-index: 3;
+}
+.gf-photo-sheet-3 {
+  transform: translateY(-2px) rotate(-1.5deg) scale(0.91);
+  z-index: 4;
+}
+
+.gf-root:hover .gf-photo-sheet-0,
+.gf-root:focus-visible .gf-photo-sheet-0 {
+  transform: translate(-34px, -50px) rotate(-14deg) scale(0.96);
+}
+.gf-root:hover .gf-photo-sheet-1,
+.gf-root:focus-visible .gf-photo-sheet-1 {
+  transform: translate(-10px, -64px) rotate(-4deg) scale(0.99);
+}
+.gf-root:hover .gf-photo-sheet-2,
+.gf-root:focus-visible .gf-photo-sheet-2 {
+  transform: translate(18px, -60px) rotate(6deg) scale(0.99);
+}
+.gf-root:hover .gf-photo-sheet-3,
+.gf-root:focus-visible .gf-photo-sheet-3 {
+  transform: translate(38px, -44px) rotate(15deg) scale(0.95);
+}
+
+.gf-front {
+  position: absolute;
+  inset: 58px 0 0 0;
+  border-radius: 24px;
+  z-index: 10;
+  padding: 18px 22px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(30, 34, 46, 0.62) 42%,
+    rgba(13, 16, 26, 0.84) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 24px 44px -12px rgba(0, 0, 0, 0.6);
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.5s var(--gf-spring),
+    border-color 0.35s var(--gf-ease),
+    box-shadow 0.45s var(--gf-ease);
+}
+
+.gf-root:hover .gf-front,
+.gf-root:focus-visible .gf-front {
+  transform: perspective(900px) rotateX(-16deg) translateY(3px);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 28px 50px -10px rgba(0, 0, 0, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blob,
+  .animate-portrait-hint {
+    animation: none !important;
+  }
+  .gf-root:hover .gf-tilt,
+  .gf-root:hover .gf-front,
+  .gf-root:hover .gf-photo-sheet-0,
+  .gf-root:hover .gf-photo-sheet-1,
+  .gf-root:hover .gf-photo-sheet-2,
+  .gf-root:hover .gf-photo-sheet-3 {
+    transform: none !important;
+  }
+}

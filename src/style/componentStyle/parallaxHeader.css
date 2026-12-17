@@ -1,0 +1,410 @@
+.wrapper {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+/* =========================================
+   HERO PARALLAX STAGE (PC / DESKTOP DEFAULT)
+========================================= */
+
+.paralax_group {
+    --parallax-sky: 0px;
+    --parallax-hero: 0px;
+    --parallax-cloud: 0px;
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    min-height: 600px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* Smooth transition from hero sky/clouds into white content section */
+.paralax_group::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18%;
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.72) 62%,
+        #ffffff 100%
+    );
+    z-index: 4;
+    pointer-events: none;
+}
+
+.paralax_layer {
+    position: absolute;
+    inset: 0;
+}
+
+/* Layer 1: Distant Sky Background (moves slowest) */
+.sky {
+    inset: -12% 0 -15% 0;
+    z-index: 1;
+    background-image: url('../../assets/bg.png');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    transform: translate3d(0, var(--parallax-sky), 0) scale(1.06);
+    will-change: transform;
+}
+
+.sky::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 36%;
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.85) 85%,
+        rgba(255, 255, 255, 1) 100%
+    );
+    pointer-events: none;
+}
+
+/* Layer 2: Skydiver + Hero Text (midground speed) */
+.wrapper_sky_diving {
+    z-index: 2;
+    width: 100%;
+    max-width: 1320px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: clamp(24px, 4.5vw, 64px);
+    padding: 84px clamp(24px, 6vw, 80px) clamp(110px, 16vh, 170px);
+    transform: translate3d(0, var(--parallax-hero), 0);
+    will-change: transform;
+}
+
+.sky_diving {
+    background-image: url('../../assets/sky_diving.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.32));
+    width: clamp(280px, 38vw, 500px);
+    aspect-ratio: 491 / 263;
+    flex-shrink: 0;
+    animation:
+        dropIn 0.7s ease-out forwards,
+        lambdaMove 3.4s ease-in-out infinite;
+    animation-delay: 0s, 0.7s;
+}
+
+/* Keyframes untuk turun dari atas */
+@keyframes dropIn {
+    0% {
+        transform: translateY(-90px);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes lambdaMove {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    50% {
+        transform: translate3d(18px, -8px, 0);
+    }
+
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.text_wrapper {
+    flex: 1 1 360px;
+    max-width: 600px;
+    min-width: 0;
+    opacity: 0;
+    transform: translateY(40px);
+    animation: fadeInAnimation 1s ease-out forwards;
+}
+
+.text_wrapper h3 {
+    font-size: clamp(1rem, 1.5vw, 1.4rem);
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #f8fafc;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+#name-home {
+    color: #ffffff;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.45);
+    font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+    line-height: 1.15;
+    margin-bottom: 12px;
+    word-break: break-word;
+}
+
+.text_wrapper h2 {
+    font-size: clamp(1.15rem, 2vw, 1.75rem);
+    line-height: 1.4;
+    min-height: 1.5em;
+    color: #f8fafc;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+#work {
+    color: #ffeb3b;
+    text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes fadeInAnimation {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Layer 3: Foreground Cloud (moves fastest over the skydiver) */
+.cloud {
+    inset: auto -4% -14% -4%;
+    height: clamp(220px, 38vh, 440px);
+    z-index: 3;
+    background-image: url('../../assets/cloud.png');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.28));
+    transform: translate3d(0, var(--parallax-cloud), 0);
+    will-change: transform;
+    pointer-events: none;
+}
+
+/* Main Page Content Below Parallax Hero */
+.parallax_content {
+    position: relative;
+    z-index: 5;
+    background-color: #ffffff;
+}
+
+/* =========================================
+   SMALL DESKTOP / TABLET LANDSCAPE (<= 1024px)
+========================================= */
+
+@media (max-width: 1024px) {
+    .wrapper_sky_diving {
+        padding: 84px 36px clamp(110px, 16vh, 150px);
+        gap: 28px;
+    }
+
+    .sky_diving {
+        width: clamp(240px, 38vw, 380px);
+    }
+
+    .cloud {
+        height: clamp(200px, 32vh, 340px);
+        bottom: -12%;
+        background-position: 62% top;
+    }
+}
+
+/* =========================================
+   TABLET PORTRAIT (<= 980px)
+========================================= */
+
+@media (max-width: 980px) {
+    .paralax_group {
+        min-height: 620px;
+    }
+
+    .wrapper_sky_diving {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 24px;
+        padding: 96px 28px clamp(120px, 18vh, 160px);
+    }
+
+    .sky_diving {
+        width: min(72vw, 360px);
+    }
+
+    .text_wrapper {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 620px;
+    }
+
+    .cloud {
+        height: clamp(180px, 28vh, 300px);
+        bottom: -10%;
+        background-position: 70% top;
+    }
+}
+
+/* =========================================
+   MOBILE (<= 768px)
+========================================= */
+
+@media (max-width: 768px) {
+    .paralax_group {
+        min-height: 560px;
+    }
+
+    .sky {
+        background-position: 54% bottom;
+    }
+
+    .wrapper_sky_diving {
+        gap: 18px;
+        padding: 84px 20px clamp(100px, 16vh, 140px);
+    }
+
+    .sky_diving {
+        width: min(78vw, 300px);
+    }
+
+    .text_wrapper {
+        padding: 0 6px;
+    }
+
+    .text_wrapper h3 {
+        font-size: clamp(0.95rem, 4vw, 1.15rem);
+    }
+
+    #name-home {
+        font-size: clamp(1.7rem, 7vw, 2.25rem);
+        line-height: 1.18;
+    }
+
+    .text_wrapper h2,
+    #work {
+        font-size: clamp(1.05rem, 4.4vw, 1.35rem);
+    }
+
+    .cloud {
+        height: clamp(150px, 26vh, 230px);
+        bottom: -9%;
+        background-position: 72% top;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE (<= 480px)
+========================================= */
+
+@media (max-width: 480px) {
+    .paralax_group {
+        min-height: 520px;
+    }
+
+    .wrapper_sky_diving {
+        gap: 14px;
+        padding: 78px 16px clamp(92px, 15vh, 125px);
+    }
+
+    .sky_diving {
+        width: min(80vw, 250px);
+    }
+
+    #name-home {
+        font-size: clamp(1.5rem, 7.2vw, 1.9rem);
+    }
+
+    .text_wrapper h2,
+    #work {
+        font-size: clamp(0.95rem, 4.4vw, 1.15rem);
+    }
+
+    .cloud {
+        height: clamp(135px, 23vh, 195px);
+        bottom: -8%;
+        background-position: 74% top;
+    }
+}
+
+/* =========================================
+   MOBILE LANDSCAPE (SHORT VIEWPORT HEIGHT)
+========================================= */
+
+@media (max-height: 540px) and (orientation: landscape) {
+    .paralax_group {
+        min-height: 100svh;
+    }
+
+    .wrapper_sky_diving {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+        gap: 20px;
+        padding: 72px 28px 68px;
+    }
+
+    .sky_diving {
+        width: clamp(180px, 32vw, 280px);
+    }
+
+    .text_wrapper {
+        flex: 1 1 auto;
+    }
+
+    #name-home {
+        font-size: clamp(1.4rem, 3.6vw, 2rem);
+    }
+
+    .text_wrapper h2,
+    #work {
+        font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+    }
+
+    .cloud {
+        height: 130px;
+        bottom: -14%;
+    }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .sky,
+    .wrapper_sky_diving,
+    .cloud {
+        transform: none !important;
+        will-change: auto;
+    }
+
+    .sky_diving,
+    .text_wrapper {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+}
